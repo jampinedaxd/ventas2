@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=0.9, maximum-scale=1.0, user-scalable=no">
+    <style>
+  :root{
+    --bg:#f3e5f5;
+    --primary:#d500f9;
+    --primaryDark:#6a1b9a;
+    --info:#00bcd4;
+    --infoDark:#0097a7;
+    --text:#2b2b2b;
+    --muted:#666;
+    --card:#ffffff;
+    --line: rgba(213,0,249,.35);
+    --shadow: 0 10px 26px rgba(0,0,0,.12);
+    --radius: 12px;
+  }
+
+  *{ box-sizing:border-box; }
+  body{
+    font-family: Arial, sans-serif;
+    text-align:center;
+    background-color: var(--bg);
+    padding: 18px;
+    color: var(--text);
+  }
+
+  h3{
+    font-size: 34px;
+    color: var(--primary);
+    font-weight: 900;
+    margin: 10px 0 18px;
+  }
+
+  /* Layout */
+  .wrap{ max-width: 980px; margin: 0 auto; }
+  .panel{
+    background: var(--card);
+    border: 2px solid var(--line);
+    border-radius: 16px;
+    padding: 14px;
+    box-shadow: var(--shadow);
+    text-align:left;
+  }
+  .grid{ display:grid; gap:12px; }
+  .grid.two{ grid-template-columns: 1fr 1fr; }
+  @media (max-width: 820px){ .grid.two{ grid-template-columns:1fr; } }
+
+  .field{ display:flex; flex-direction:column; gap:6px; }
+  label{
+    font-size: 15px;
+    font-weight: 800;
+    margin-top: 0;
+    display:block;
+    color: var(--primaryDark);
+  }
+
+  input, select{
+    font-size: 16px;
+    padding: 10px 10px;
+    width: 100%;
+    border: 1px solid var(--primary);
+    border-radius: 10px;
+    outline: none;
+    background:#fff;
+  }
+  input[readonly]{
+    background:#f1f1f1;
+    border-color: rgba(213,0,249,.25);
+  }
+  input:focus, select:focus{
+    box-shadow: 0 0 0 3px rgba(213,0,249,.18);
+  }
+
+  /* Buttons */
+  button{
+    font-size: 16px;
+    font-weight: 800;
+    background-color: var(--info);
+    color: white;
+    padding: 10px 14px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  button:hover{ background-color: var(--infoDark); }
+  button:disabled{ opacity:.6; cursor:not-allowed; }
+
+  .btn-secondary{
+    background:#eee;
+    color:#333;
+  }
+  .btn-secondary:hover{ background:#e4e4e4; }
+
+  .btn-primary{
+    background: var(--primary);
+  }
+  .btn-primary:hover{
+    background:#b300cf;
+  }
+
+  .btn-icon{
+    padding: 9px 12px;
+    font-size: 16px;
+    border-radius: 10px;
+  }
+
+  .btn-eliminar{
+    background:#eee;
+    color:#333;
+    padding: 8px 10px;
+    border-radius: 10px;
+  }
+  .btn-eliminar:hover{ background:#e0e0e0; }
+
+  /* Tables */
+  table{
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 14px;
+    background:#fff;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow:hidden;
+  }
+  th, td{
+    border: 1px solid rgba(213,0,249,.25);
+    padding: 10px;
+    text-align: left;
+    font-size: 14px;
+  }
+  th{
+    background-color: var(--primary);
+    color: white;
+  }
+
+  /* Logos */
+  .logo-left{ position:absolute; top:10px; left:10px; width:100px; }
+  .logo-right{ position:absolute; top:10px; right:10px; width:150px; }
+
+  /* Spinner + estados */
+  .spinner{ width:14px; height:14px; border:2px solid #ccc; border-top-color:var(--primary); border-radius:50%; display:inline-block; animation:girar .8s linear infinite; margin-right:6px; }
+  @keyframes girar{ to { transform: rotate(360deg); } }
+
+  .estado-ok{ color:#2e7d32; font-weight:700; }
+  .estado-err{ color:#c62828; font-weight:700; }
+  .estado-info{ color: var(--primaryDark); font-weight:700; }
+
+  /* Highlights (mantengo tu idea, pero consistente) */
+  .highlight{
+    border-radius: 12px;
+    padding: 12px;
+    margin: 12px 0;
+    border: 2px solid var(--line);
+    background:#fff;
+  }
+  .highlight.joyas{
+    background-color:#fff8e1;
+    border-color:#ffa000;
+  }
+  .highlight.joyas label{ color:#e65100; }
+  .highlight.joyas input{ border-color:#ffa000; }
+
+  .highlight.perfumes{
+    background-color:#e8f5e9;
+    border-color:#43a047;
+  }
+  .highlight.perfumes label{ color:#2e7d32; }
+  .highlight.perfumes input{ border-color:#43a047; }
+
+  /* Secciones lindas */
+  .section{
+    background:#fff;
+    border:2px solid var(--line);
+    border-radius: 12px;
+    padding: 12px;
+    margin: 12px 0;
+    text-align:left;
+  }
+  .section.infoBorder{ border-color: rgba(0,188,212,.55); }
+
+  .section-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    margin-bottom:10px;
+  }
+  .section-title{
+    font-weight: 900;
+    color: var(--primaryDark);
+  }
+  .section-title.info{ color:#006064; }
+
+  .hint{ font-size:13px; color: var(--muted); margin-top:8px; }
+  .totals{
+    font-size:13px;
+    color:#444;
+    margin-top:8px;
+  }
+
+  /* Inputs inline row */
+  .row{
+    display:flex;
+    gap:8px;
+    align-items:center;
+  }
+  .row > *{ flex:1; }
+  .row .shrink{ flex:0 0 auto; }
+
+  /* Modal tweaks: que no se vean gigantes los botones */
+  #modalVentas button, #modalBuscador button{ font-size:14px !important; margin-top:0 !important; }
+
+  input.input-sospechoso {
+  border-color: #f57c00 !important;
+  background: #fff8e1 !important;
+  box-shadow: 0 0 0 3px rgba(245,124,0,.2) !important;
+}
+#alertaValorPedido {
+  display: none;
+  color: #e65100;
+  font-weight: 700;
+  font-size: 13px;
+  margin-top: 4px;
+  padding: 6px 10px;
+  background: #fff3e0;
+  border: 1px solid #ffa000;
+  border-radius: 8px;
+}
+</style>
+
+    
+  </head>
+  <body autocomplete="off" spellcheck="false">
+    <img src="https://i.imgur.com/lkdfxgz.jpeg" class="logo-left" alt="Logo Izquierda">
+    <img src="https://i.imgur.com/PtWV2ys.jpeg" class="logo-right" alt="Logo Derecha">
+
+    <h3>Registrar Venta</h3>
+<div class="wrap">
+  <div class="panel">
+    <label for="numeroVenta">N&uacute;mero de Venta:</label>
+    <input type="text" id="numeroVenta" readonly autocomplete="off">
+
+    <label for="numeroCliente">N&uacute;mero de Cliente:</label>
+    <input type="text" id="numeroCliente" required autocomplete="off">
+
+    <label for="valorPedido">Valor del Pedido (total):</label>
+    <input type="number" id="valorPedido" required autocomplete="off">
+    <div id="alertaValorPedido">⚠️ El monto parece muy alto (<span id="alertaValorMonto"></span>). ¿Es correcto?</div>
+
+    <!-- ====== MONTOS JOYAS / PERFUMES ====== -->
+    <div class="highlight joyas">
+  <div class="field">
+    <label for="montoJoyas">💎 Monto Joyas:</label>
+    <input type="number" id="montoJoyas" placeholder="0" value="0" autocomplete="off">
+  </div>
+</div>
+
+<div class="highlight perfumes">
+  <div class="field">
+    <label for="montoPerfumes">🌸 Monto Perfumes (automático):</label>
+    <input type="number" id="montoPerfumes" readonly autocomplete="off">
+  </div>
+</div>
+
+
+    <div class="section">
+  <div class="section-head">
+    <div class="section-title">💸 Comisiones</div>
+    <button type="button" onclick="agregarComisionRow()" class="btn-secondary">➕ Agregar comisión</button>
+  </div>
+
+  <div id="comisionesList" class="grid" style="gap:8px;"></div>
+
+  <div class="totals">
+    Total comisiones <b>Perfumes</b>: <span id="totComPerf">0</span> — Total comisiones <b>Joyas</b>: <span id="totComJoy">0</span>
+  </div>
+</div>
+
+<div class="section infoBorder">
+  <div class="section-head">
+    <div class="section-title info">📦 Armado de caja</div>
+    <button type="button" onclick="agregarArmadoRow()" class="btn-secondary">➕ Agregar armado</button>
+  </div>
+
+  <div id="armadosList" class="grid" style="gap:8px;"></div>
+
+  <div class="totals">
+    Total armado <b>Perfumes</b>: <span id="totArmPerf">0</span> — Total armado <b>Joyas</b>: <span id="totArmJoy">0</span>
+  </div>
+</div>
+
+
+
+    <label for="comSobrante" style="display:flex;align-items:center;gap:10px;">
+      Comisi&oacute;n sobrante (M):
+      <span style="font-weight:normal;">
+        <input type="checkbox" id="mManual" style="vertical-align:middle;"> Editar a mano
+      </span>
+    </label>
+    <input type="number" id="comSobrante" placeholder="auto">
+
+    <div id="estadoInventario" style="margin-top:6px; font-size:13px; font-weight:600; color:#6a1b9a;">
+      &#9203; Cargando inventario...
+    </div>
+
+    <label for="qrInput">Escanear QR o buscar:</label>
+    <div style="display:flex; gap:8px; align-items:center;">
+      <input type="text" id="qrInput" onkeypress="agregarQR(event)" placeholder="Escanea QR aqu&iacute;..."
+        autocomplete="off" inputmode="numeric" pattern="[0-9]*" enterkeyhint="go">
+      <button type="button" id="abrirBuscadorBtn" title="Buscar producto" onclick="abrirBuscador()" style="padding:8px 12px;">
+        &#128269;
+      </button>
+    </div>
+
+    <table>
+      <thead>
+        <tr><th>QR</th><th>Producto</th><th>Precio de Venta</th><th>Cantidad</th><th>Eliminar</th></tr>
+      </thead>
+      <tbody id="qrLista"></tbody>
+    </table>
+
+    <p id="totalVenta" style="font-weight: bold; font-size: 18px; margin-top: 20px;">Total Precio de Venta: $0</p>
+    <p id="totalCantidad" style="font-weight: bold; font-size: 18px; margin-top: 10px;">Total Cantidad de Productos: 0</p>
+
+    <!-- Overlay reimpresion -->
+    <div id="overlayReimp" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:3000; align-items:center; justify-content:center;">
+      <div style="background:#fff; padding:16px 20px; border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,.25); min-width:280px; text-align:center;">
+        <div class="spinner" style="margin-bottom:8px;"></div>
+        <div id="overlayReimpMsg" class="estado-info">Reconstruyendo el detalle, por favor espera...</div>
+      </div>
+    </div>
+
+    <div id="bloqueo" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:3000; align-items:center; justify-content:center;">
+      <div style="background:#fff; padding:16px 20px; border-radius:10px; box-shadow:0 10px 30px rgba(0,0,0,.3); min-width:280px; text-align:center;">
+        <div id="bloqSpinner" class="spinner" style="margin-bottom:8px;"></div>
+        <div id="bloqMsg" class="estado-info">Venta guard&aacute;ndose, por favor espere...</div>
+        <div id="bloqBtns" style="margin-top:10px; display:none; gap:8px; justify-content:center;">
+          <button id="retryBtn" onclick="retryGuardar()" style="font-weight:700;">Reintentar</button>
+          <button id="cerrarBtn" onclick="hideBloqueo()">Cerrar</button>
+        </div>
+      </div>
+    </div>
+
+    <button id="guardarVentaBtn" onclick="guardarVenta()">Guardar Venta</button>
+    <button id="tomarFotoBtn" onclick="tomarFoto()">Tomar Foto del Pedido</button>
+
+    <div style="margin-top:20px; display:flex; gap:8px; align-items:center; justify-content:center;">
+      <input type="number" id="reimpNumeroVenta" placeholder="N&deg; venta para reimprimir" style="width:260px; padding:8px;" autocomplete="off">
+      <button type="button" onclick="abrirBuscadorVentas()">Buscar venta (cliente/fecha)</button>
+      <button type="button" onclick="reimprimirBoleta()">Reimprimir Detalle</button>
+    </div>
+    <div id="estadoReimp" style="margin-top:6px; text-align:center; min-height:20px;"></div>
+
+    <input type="file" id="fotoInput" accept="image/*" capture="camera" style="display:none;" onchange="subirFoto(event)">
+
+    <script>
+      
+      let _invMap = null;
+      let qrProductos = [];
+      let numeroVenta = 0;
+      let _lastPayload = null;
+      let _guardandoWatchdog = null;
+      let _M_manual = false;
+      let _fotoPendienteDataUrl = null;
+      let comisiones = []; // {id, vendedor, tipo, monto}
+      let armados = [];    // {id, tipo, monto}
+      let _saveIdempKey = null; // llave única por intento de guardado
+
+const MONTO_SOSPECHOSO = 100000; // 7 dígitos = $1.000.000
+const MONTO_SOSPECHOSO_COMISION = 10000;  // más de 4 dígitos = raro
+const MONTO_SOSPECHOSO_ARMADO   = 1000;   // más de 3 dígitos = raro
+function _genIdempKey() {
+  return 'sv_' + Date.now() + '_' + Math.random().toString(36).slice(2, 9);
+}
+function validarValorPedido() {
+  const inp = document.getElementById('valorPedido');
+  const alerta = document.getElementById('alertaValorPedido');
+  const spanMonto = document.getElementById('alertaValorMonto');
+  const val = Number(inp.value || 0);
+
+  if (val >= MONTO_SOSPECHOSO) {
+    inp.classList.add('input-sospechoso');
+    spanMonto.textContent = '$' + val.toLocaleString('es-CL');
+    alerta.style.display = 'block';
+  } else {
+    inp.classList.remove('input-sospechoso');
+    alerta.style.display = 'none';
+  }
+}
+      function roundUpTo(value, base){ return Math.ceil(value / base) * base; }
+      function toCLPNumber(x){
+        const s = String(x != null ? x : '').trim();
+        const digits = s.replace(/[^\d]/g, '');
+        return Number(digits || 0);
+      }
+
+      // ====== MONTO PERFUMES AUTO ======
+      function recalcularMontoPerfumes() {
+        const valorPedido = Number(document.getElementById('valorPedido').value || 0);
+        const montoJoyas  = Number(document.getElementById('montoJoyas').value || 0);
+        const montoPerfumes = Math.max(valorPedido - montoJoyas, 0);
+        document.getElementById('montoPerfumes').value = montoPerfumes;
+        recalcularSobrante();
+      }
+
+      function showBloqueo(msg, modo){
+        const box = document.getElementById('bloqueo');
+        const msgEl = document.getElementById('bloqMsg');
+        const spin  = document.getElementById('bloqSpinner');
+        const btns  = document.getElementById('bloqBtns');
+        if (msgEl) msgEl.textContent = msg || '';
+        if (spin)  spin.style.display = (modo === 'saving') ? 'inline-block' : 'none';
+        if (btns)  btns.style.display = (modo === 'error') ? 'flex' : 'none';
+        box.style.display = 'flex';
+        document.getElementById("guardarVentaBtn").disabled = true;
+      }
+
+      function hideBloqueo(){
+        document.getElementById('bloqueo').style.display = 'none';
+        document.getElementById("guardarVentaBtn").disabled = false;
+        if (window._guardandoWatchdog) { clearTimeout(window._guardandoWatchdog); window._guardandoWatchdog = null; }
+      }
+
+      function setGuardando(on){
+        if (on) showBloqueo('Venta guard\u00e1ndose, por favor espere...', 'saving');
+        else hideBloqueo();
+      }
+
+      // ====== Autosave ======
+      const DRAFT_KEY = 'ventas_draft_v3';
+
+      function saveDraft(){
+  try{
+    const draft = {
+      numeroCliente: document.getElementById("numeroCliente").value,
+      valorPedido:   document.getElementById("valorPedido").value,
+      montoJoyas:    document.getElementById("montoJoyas").value,
+      comSobrante:   document.getElementById("comSobrante").value,
+      mManual:       document.getElementById("mManual") ? document.getElementById("mManual").checked : false,
+      qrProductos:   qrProductos,
+      comisiones:    comisiones,
+      armados:       armados
+    };
+    localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+  }catch(_){}
+}
+
+function loadDraft(){
+  try{
+    // Restaurar llave idempotente pendiente (por si hubo refresh durante un guardado)
+    const keyPendiente = localStorage.getItem('_saveIdempKey');
+    if (keyPendiente) _saveIdempKey = keyPendiente;
+
+    const raw = localStorage.getItem(DRAFT_KEY);
+    // ... resto igual
+    if (!raw) return;
+
+    const d = JSON.parse(raw);
+    if (!d) return;
+
+    document.getElementById("numeroCliente").value = d.numeroCliente || '';
+    document.getElementById("valorPedido").value   = d.valorPedido || '';
+    document.getElementById("montoJoyas").value    = d.montoJoyas != null ? d.montoJoyas : '0';
+
+    // Manual sobrante
+    if (document.getElementById("mManual")) {
+      document.getElementById("mManual").checked = !!d.mManual;
+      _M_manual = !!d.mManual;
+      document.getElementById("comSobrante").readOnly = !_M_manual;
+    }
+
+    document.getElementById("comSobrante").value = d.comSobrante != null ? d.comSobrante : '';
+
+    // Productos QR
+    qrProductos = Array.isArray(d.qrProductos) ? d.qrProductos : [];
+
+    // ✅ NUEVO: comisiones/armados dinámicos
+    comisiones = Array.isArray(d.comisiones) ? d.comisiones : [];
+    armados    = Array.isArray(d.armados) ? d.armados : [];
+
+    // Pintar todo
+    actualizarTabla();
+    calcularTotalVenta();
+    actualizarCantidad();
+    recalcularMontoPerfumes();
+
+    renderComisiones();
+    renderArmados();
+    actualizarTotalesComisionesArmados();
+    recalcularSobrante();
+  }catch(_){}
+}
+
+      function clearDraft(){ try{ localStorage.removeItem(DRAFT_KEY); }catch(_){} }
+
+      document.addEventListener('DOMContentLoaded', () => {
+  ['numeroCliente','valorPedido','montoJoyas','qrInput','comSobrante'].forEach(id=>{
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('input', saveDraft, {passive:true});
+  });
+
+  setInterval(saveDraft, 3000);
+  loadDraft();
+
+  // 🔥 AGREGA ESTO:
+  if (comisiones.length === 0) agregarComisionRow({ vendedor:'Tais', tipo:'Perfumes', monto:0 });
+  if (armados.length === 0) agregarArmadoRow({ tipo:'Perfumes', monto:0 });
+
+});
+
+
+      function obtenerNumeroVenta() {
+        google.script.run.withSuccessHandler(function(nuevoNumero) {
+          numeroVenta = nuevoNumero;
+          document.getElementById("numeroVenta").value = numeroVenta;
+        }).obtenerNumeroVenta();
+      }
+
+      // Recalcular montoPerfumes cuando cambian valorPedido o montoJoyas
+      document.addEventListener('DOMContentLoaded', () => {
+        ['valorPedido','montoJoyas'].forEach(id=>{
+          const el = document.getElementById(id);
+          if (el) el.addEventListener('input', () => { recalcularMontoPerfumes(); saveDraft(); }, {passive:true});
+        });
+        const inpVP = document.getElementById('valorPedido');
+if (inpVP) {
+  inpVP.addEventListener('input', validarValorPedido, {passive:true});
+  inpVP.addEventListener('blur', validarValorPedido, {passive:true});
+}
+      });
+
+      document.addEventListener('DOMContentLoaded', () => {
+        const mChk = document.getElementById('mManual');
+        const mInp = document.getElementById('comSobrante');
+        if (mChk && mInp) {
+          _M_manual = !!mChk.checked;
+          mInp.readOnly = !_M_manual;
+          mChk.addEventListener('change', () => {
+            _M_manual = mChk.checked;
+            mInp.readOnly = !_M_manual;
+            if (!_M_manual) recalcularSobrante();
+            saveDraft();
+          });
+          mInp.addEventListener('input', () => { if (_M_manual) saveDraft(); });
+        }
+      });
+
+      document.addEventListener("DOMContentLoaded", obtenerNumeroVenta);
+
+      document.addEventListener('DOMContentLoaded', () => {
+        const estado = document.getElementById('estadoInventario');
+        if (estado) { estado.textContent = '\u23f3 Cargando inventario...'; estado.style.color = '#6a1b9a'; }
+        google.script.run
+          .withSuccessHandler((res) => {
+            if (!res || !res.ok) { _invMap = null; if (estado) { estado.textContent = '\u26a0\ufe0f Inventario no cargado (modo lento)'; estado.style.color = '#c62828'; } return; }
+            _invMap = res.map || {};
+            const total = res.count || Object.keys(_invMap).length;
+            if (estado) { estado.textContent = '\u2705 Inventario listo (' + total + ' productos)'; estado.style.color = '#2e7d32'; }
+          })
+          .withFailureHandler((err) => { _invMap = null; if (estado) { estado.textContent = '\u26a0\ufe0f Error cargando inventario (modo lento)'; estado.style.color = '#c62828'; } })
+          .getInventarioMiniMap();
+      });
+
+      document.addEventListener('DOMContentLoaded', () => {
+        const ids = ['numeroCliente','valorPedido','montoJoyas','qrInput','reimpNumeroVenta','comSobrante'];
+        const ts = Date.now();
+        ids.forEach((id, i) => {
+          const el = document.getElementById(id); if (!el) return;
+          el.setAttribute('autocomplete','off'); el.setAttribute('autocorrect','off');
+          el.setAttribute('autocapitalize','off'); el.setAttribute('spellcheck','false');
+          el.name = id + '_' + ts + '_' + i;
+        });
+      });
+
+      function _endsWithLucky(nombre) {
+        if (!nombre) return false;
+        return String(nombre).toLowerCase().slice(-6).trim() === 'lucky';
+      }
+
+      function _sumCostoAjustado() {
+        let total = 0;
+        for (const it of qrProductos) {
+          const compra = Number(it.precioCompra || 0); if (!compra) continue;
+          const cant = Number(it.cantidad || 0);
+          let costo = compra;
+          if (_endsWithLucky(it.nombreProducto)) costo = roundUpTo(compra * 1.10, 100);
+          total += costo * cant;
+        }
+        return total;
+      }
+      function _uid_(){ return 'id_' + Math.random().toString(16).slice(2) + '_' + Date.now(); }
+
+function agregarComisionRow(pref){
+  const row = {
+    id: _uid_(),
+    vendedor: (pref && pref.vendedor) || 'Tais',
+    tipo: (pref && pref.tipo) || 'Perfumes',
+    monto: Number((pref && pref.monto) || 0)
+  };
+  comisiones.push(row);
+  renderComisiones();
+  saveDraft();
+  recalcularSobrante();
+}
+
+function eliminarComisionRow(id){
+  comisiones = comisiones.filter(x => x.id !== id);
+  renderComisiones();
+  saveDraft();
+  recalcularSobrante();
+}
+
+function agregarArmadoRow(pref){
+  const row = {
+    id: _uid_(),
+    tipo: (pref && pref.tipo) || 'Perfumes',
+    monto: Number((pref && pref.monto) || 0)
+  };
+  armados.push(row);
+  renderArmados();
+  saveDraft();
+  recalcularSobrante();
+}
+
+function eliminarArmadoRow(id){
+  armados = armados.filter(x => x.id !== id);
+  renderArmados();
+  saveDraft();
+  recalcularSobrante();
+}
+
+function renderComisiones(){
+  const cont = document.getElementById('comisionesList');
+  if (!cont) return;
+  cont.innerHTML = '';
+
+  comisiones.forEach(r => {
+    const div = document.createElement('div');
+    div.style.display = 'grid';
+    div.style.gridTemplateColumns = '1fr 1fr 1fr auto';
+    div.style.gap = '8px';
+    div.style.alignItems = 'center';
+
+    div.innerHTML = `
+  <select data-k="vendedor">
+    <option ${r.vendedor==='Jam'?'selected':''}>Jam</option>
+    <option ${r.vendedor==='Tais'?'selected':''}>Tais</option>
+    <option ${r.vendedor==='Arlet'?'selected':''}>Arlet</option>
+  </select>
+
+  <select data-k="tipo">
+    <option ${r.tipo==='Perfumes'?'selected':''}>Perfumes</option>
+    <option ${r.tipo==='Joyas'?'selected':''}>Joyas</option>
+  </select>
+
+  <input data-k="monto" type="number" value="${Number(r.monto||0)}" placeholder="Monto">
+
+  <button type="button" class="btn-eliminar" title="Eliminar">🗑️</button>
+`;
+
+
+    const selVend = div.querySelector('select[data-k="vendedor"]');
+    const selTipo = div.querySelector('select[data-k="tipo"]');
+    const inpMonto = div.querySelector('input[data-k="monto"]');
+    const btnDel = div.querySelector('button');
+
+    selVend.addEventListener('change', () => { r.vendedor = selVend.value; saveDraft(); recalcularSobrante(); });
+    selTipo.addEventListener('change', () => { r.tipo = selTipo.value; saveDraft(); recalcularSobrante(); });
+    inpMonto.addEventListener('input', () => {
+  r.monto = Number(inpMonto.value || 0);
+  // alerta inline
+  let warn = div.querySelector('.warn-monto');
+  if (!warn) { warn = document.createElement('div'); warn.className = 'warn-monto'; warn.style.cssText = 'color:#e65100;font-size:12px;font-weight:700;grid-column:1/-1;'; div.appendChild(warn); }
+  if (r.monto >= MONTO_SOSPECHOSO_COMISION) {
+  inpMonto.classList.add('input-sospechoso');
+  warn.textContent = '⚠️ Comisión de $' + r.monto.toLocaleString('es-CL') + ' parece muy alta, ¿es correcto?';
+} else {
+  inpMonto.classList.remove('input-sospechoso');
+  warn.textContent = '';
+}
+  saveDraft(); recalcularSobrante();
+});
+    btnDel.addEventListener('click', () => eliminarComisionRow(r.id));
+
+    cont.appendChild(div);
+  });
+
+  actualizarTotalesComisionesArmados();
+}
+
+function renderArmados(){
+  const cont = document.getElementById('armadosList');
+  if (!cont) return;
+  cont.innerHTML = '';
+
+  armados.forEach(r => {
+    const div = document.createElement('div');
+    div.style.display = 'grid';
+    div.style.gridTemplateColumns = '1fr 1fr auto';
+    div.style.gap = '8px';
+    div.style.alignItems = 'center';
+
+    div.innerHTML = `
+  <select data-k="tipo">
+    <option ${r.tipo==='Perfumes'?'selected':''}>Perfumes</option>
+    <option ${r.tipo==='Joyas'?'selected':''}>Joyas</option>
+  </select>
+
+  <input data-k="monto" type="number" value="${Number(r.monto||0)}" placeholder="Monto">
+
+  <button type="button" class="btn-eliminar" title="Eliminar">🗑️</button>
+`;
+
+
+    const selTipo = div.querySelector('select[data-k="tipo"]');
+    const inpMonto = div.querySelector('input[data-k="monto"]');
+    const btnDel = div.querySelector('button');
+
+    selTipo.addEventListener('change', () => { r.tipo = selTipo.value; saveDraft(); recalcularSobrante(); });
+    inpMonto.addEventListener('input', () => {
+  r.monto = Number(inpMonto.value || 0);
+  // alerta inline
+  let warn = div.querySelector('.warn-monto');
+  if (!warn) { warn = document.createElement('div'); warn.className = 'warn-monto'; warn.style.cssText = 'color:#e65100;font-size:12px;font-weight:700;grid-column:1/-1;'; div.appendChild(warn); }
+  if (r.monto >= MONTO_SOSPECHOSO_ARMADO) {
+  inpMonto.classList.add('input-sospechoso');
+  warn.textContent = '⚠️ Armado de $' + r.monto.toLocaleString('es-CL') + ' parece muy alto (normalmente es $500), ¿es correcto?';
+} else {
+  inpMonto.classList.remove('input-sospechoso');
+  warn.textContent = '';
+}
+  saveDraft(); recalcularSobrante();
+});
+    btnDel.addEventListener('click', () => eliminarArmadoRow(r.id));
+
+    cont.appendChild(div);
+  });
+
+  actualizarTotalesComisionesArmados();
+}
+
+function sumByTipo(arr, tipo){
+  return arr.reduce((a,x)=> a + (String(x.tipo)===tipo ? Number(x.monto||0) : 0), 0);
+}
+
+function actualizarTotalesComisionesArmados(){
+  const tcP = sumByTipo(comisiones, 'Perfumes');
+  const tcJ = sumByTipo(comisiones, 'Joyas');
+  const taP = sumByTipo(armados, 'Perfumes');
+  const taJ = sumByTipo(armados, 'Joyas');
+
+  const el1 = document.getElementById('totComPerf'); if (el1) el1.textContent = tcP.toLocaleString('es-CL');
+  const el2 = document.getElementById('totComJoy');  if (el2) el2.textContent = tcJ.toLocaleString('es-CL');
+  const el3 = document.getElementById('totArmPerf'); if (el3) el3.textContent = taP.toLocaleString('es-CL');
+  const el4 = document.getElementById('totArmJoy');  if (el4) el4.textContent = taJ.toLocaleString('es-CL');
+}
+
+      function recalcularSobrante() {
+  if (_M_manual) return;
+
+  const montoPerfumes = Number(document.getElementById('montoPerfumes').value || 0);
+
+  // SOLO PERFUMES
+  const comPerf = sumByTipo(comisiones, 'Perfumes');
+  const armadoPerf = sumByTipo(armados, 'Perfumes');
+
+  const costoAjustado = _sumCostoAjustado();
+  const utilidad = costoAjustado * 1.20;
+
+  const baseCom = comPerf + armadoPerf;       // <-- acá está el filtro real
+  const comConRetencion = baseCom * 1.145;
+  const comConIVA = comConRetencion * 1.19;
+
+  const totalNecesario = utilidad + comConIVA;
+  const sobrante = Math.max(Math.round(montoPerfumes - totalNecesario), 0);
+
+  const inputM = document.getElementById('comSobrante');
+  if (inputM) inputM.value = sobrante;
+
+  actualizarTotalesComisionesArmados();
+}
+
+
+      function actualizarCantidad() {
+        document.getElementById("totalCantidad").textContent =
+          "Total Cantidad de Productos: " + qrProductos.reduce((acc, p) => acc + p.cantidad, 0);
+      }
+
+      let _camStream = null;
+      let _camFacing = 'environment';
+      let _camDeviceId = null;
+
+      function esPC(){ return window.matchMedia && window.matchMedia('(pointer:fine)').matches; }
+
+      function tomarFoto() {
+        if (esPC() && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) abrirCamara();
+        else document.getElementById("fotoInput").click();
+      }
+
+      function abrirSelectorArchivo(){ document.getElementById("fotoInput").click(); }
+
+      async function abrirCamara(){
+        const modal = document.getElementById('modalCam');
+        const estado = document.getElementById('camEstado');
+        const video = document.getElementById('camVideo');
+        estado.textContent = 'Pidiendo permisos de c\u00e1mara...';
+        modal.style.display = 'flex';
+        try{
+          await pararCamara();
+          const constraints = { video: _camDeviceId ? { deviceId: { exact: _camDeviceId } } : { facingMode: _camFacing } };
+          _camStream = await navigator.mediaDevices.getUserMedia(constraints);
+          video.srcObject = _camStream;
+          estado.textContent = 'Listo \u2705 encuadra y captura.';
+        }catch(err){ estado.textContent = 'No pude abrir la c\u00e1mara. Puedes usar "Elegir archivo".'; }
+      }
+
+      function cerrarCamara(){ document.getElementById('modalCam').style.display = 'none'; pararCamara(); }
+
+      async function pararCamara(){ try{ if (_camStream){ _camStream.getTracks().forEach(t => t.stop()); _camStream = null; } }catch(_){} }
+
+      async function cambiarCamara(){
+        const estado = document.getElementById('camEstado');
+        try{
+          const devices = await navigator.mediaDevices.enumerateDevices();
+          const cams = devices.filter(d => d.kind === 'videoinput');
+          if (!cams.length){ estado.textContent = 'No encontr\u00e9 c\u00e1maras.'; return; }
+          if (!_camDeviceId) _camDeviceId = cams[0].deviceId;
+          else { const idx = cams.findIndex(c => c.deviceId === _camDeviceId); _camDeviceId = cams[(idx+1)%cams.length].deviceId; }
+          estado.textContent = 'Cambiando c\u00e1mara...';
+          await abrirCamara();
+        }catch(err){ estado.textContent = 'No se pudo cambiar la c\u00e1mara.'; }
+      }
+
+      function capturarFoto(){
+        const video = document.getElementById('camVideo');
+        const canvas = document.getElementById('camCanvas');
+        const estado = document.getElementById('camEstado');
+        if (!video || !video.videoWidth){ estado.textContent = 'A\u00fan no hay imagen.'; return; }
+        const maxW = 1280; let w = video.videoWidth, h = video.videoHeight;
+        if (w > maxW){ const scale = maxW/w; w = Math.round(w*scale); h = Math.round(h*scale); }
+        canvas.width = w; canvas.height = h;
+        canvas.getContext('2d').drawImage(video, 0, 0, w, h);
+        _fotoPendienteDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+        estado.textContent = 'Foto capturada \u2705 (se guardar\u00e1 al guardar la venta)';
+        setTimeout(() => cerrarCamara(), 500);
+      }
+
+      function subirFoto(event) {
+        var archivo = event.target.files[0]; if (!archivo) return;
+        var reader = new FileReader();
+        reader.onload = function(e) { _fotoPendienteDataUrl = e.target.result; alert("Foto capturada \u2705 (se guardar\u00e1 junto con la venta)"); };
+        reader.readAsDataURL(archivo);
+      }
+
+      function agregarQR(event) {
+        if (event.key === "Enter") {
+          let qr = document.getElementById("qrInput").value.trim();
+          if (!qr) return;
+          if (_invMap && _invMap[qr]) {
+            const arr = _invMap[qr];
+            const nombreProducto = arr[0], precioVenta = toCLPNumber(arr[1]), precioCompra = toCLPNumber(arr[4]);
+            const detalleExtra = arr[2] || '', urlImagen = arr[3] || '';
+            let p = qrProductos.find(p => p.codigoQR === qr);
+            if (p) p.cantidad++; else qrProductos.push({ codigoQR:qr, nombreProducto, precioVenta, detalleExtra, urlImagen, precioCompra, cantidad:1 });
+            actualizarTabla(); calcularTotalVenta(); actualizarCantidad(); recalcularSobrante();
+            document.getElementById("qrInput").value = ""; return;
+          }
+          google.script.run.withSuccessHandler(function(response) {
+            let nombreProducto=response[0], precioVenta=response[1], detalleExtra=response[2], urlImagen=response[3], precioCompra=Number(response[4]||0);
+            if (nombreProducto !== "Producto no encontrado") {
+              let p = qrProductos.find(p => p.codigoQR === qr);
+              if (p) p.cantidad++; else qrProductos.push({ codigoQR:qr, nombreProducto, precioVenta, detalleExtra, urlImagen, precioCompra, cantidad:1 });
+              actualizarTabla(); calcularTotalVenta(); actualizarCantidad(); recalcularSobrante();
+            } else alert("QR no encontrado en el inventario.");
+            document.getElementById("qrInput").value = "";
+          }).buscarProductoYPrecio(qr);
+        }
+      }
+
+      function eliminarFila(index) {
+        qrProductos.splice(index, 1);
+        actualizarTabla(); calcularTotalVenta(); actualizarCantidad(); recalcularSobrante();
+      }
+
+      function calcularTotalVenta() {
+        let total = qrProductos.reduce((acc, p) => acc + (p.precioVenta * p.cantidad), 0);
+        document.getElementById("totalVenta").textContent = 'Total Precio de Venta: $' + Math.floor(total).toLocaleString('es-CL');
+      }
+
+      function actualizarTabla() {
+        let tbody = document.getElementById("qrLista"); tbody.innerHTML = "";
+        qrProductos.forEach((item, index) => {
+          tbody.innerHTML += '<tr><td>'+item.codigoQR+'</td><td>'+item.nombreProducto+'</td><td>'+item.precioVenta+'</td><td>'+item.cantidad+'</td><td><button class="btn-eliminar" onclick="eliminarFila('+index+')">X</button></td></tr>';
+        });
+        actualizarCantidad();
+      }
+
+     function guardarVenta() {
+  const numeroCliente = document.getElementById("numeroCliente").value;
+  const valorPedido   = document.getElementById("valorPedido").value;
+
+  const comSobrante = Number(document.getElementById("comSobrante").value || 0);
+  const montoJoyas  = Number(document.getElementById("montoJoyas").value || 0);
+  const montoPerfumes = Number(document.getElementById("montoPerfumes").value || 0);
+
+  if (!numeroCliente) { alert("Ingresa el número de cliente."); return; }
+  if (montoJoyas <= 0 && qrProductos.length === 0) {
+    alert("Agrega al menos un producto o ingresa un monto de joyas > 0.");
+    return;
+  }
+
+  // ✅ Si hay perfumes, debe existir comisión PERFUMES
+  const comPerfTotal = sumByTipo(comisiones, 'Perfumes');
+  if (montoPerfumes > 0 && qrProductos.length > 0 && comPerfTotal <= 0) {
+    alert("Agrega al menos una comisión tipo PERFUMES (Jam/Tais/Arlet).");
+    return;
+  }
+
+  // Generar llave idempotente (se guarda también en localStorage para sobrevivir refresh)
+  if (!_saveIdempKey) {
+    _saveIdempKey = _genIdempKey();
+    try { localStorage.setItem('_saveIdempKey', _saveIdempKey); } catch(_) {}
+  }
+
+  _lastPayload = {
+    numeroVenta: numeroVenta,
+    numeroCliente: numeroCliente,
+    valorPedido: valorPedido,
+
+    comSobranteTotal: comSobrante,
+    montoJoyas: montoJoyas,
+    montoPerfumes: montoPerfumes,
+
+    qrLista: qrProductos,
+
+    // ✅ dinámicos
+    comisiones: (Array.isArray(comisiones)?comisiones:[]).map(x => ({
+      vendedor: x.vendedor,
+      tipo: x.tipo,
+      monto: Number(x.monto || 0)
+    })),
+    armados: (Array.isArray(armados)?armados:[]).map(x => ({
+      tipo: x.tipo,
+      monto: Number(x.monto || 0)
+    })),                    // ← coma aquí
+    _idempKey: _saveIdempKey
+  };
+// Agrega esto ANTES de: setGuardando(true);
+const _vp = Number(document.getElementById('valorPedido').value || 0);
+if (_vp >= MONTO_SOSPECHOSO) {
+  const _confirmaMonto = confirm(
+    '⚠️ El valor del pedido es $' + _vp.toLocaleString('es-CL') + '\n\n' +
+    '¿Segura que ese monto es correcto?\n' +
+    '(Si pegaste un número de teléfono por error, cancela y corrige)'
+  );
+  if (!_confirmaMonto) return;
+}
+
+// Validación final de comisiones sospechosas
+const comisionesSospechosas = (Array.isArray(comisiones) ? comisiones : []).filter(x =>
+  Number(x.monto || 0) >= MONTO_SOSPECHOSO_COMISION
+);
+
+if (comisionesSospechosas.length > 0) {
+  const detalleCom = comisionesSospechosas
+    .map(x =>
+      '- ' + (x.vendedor || 'Sin vendedor') +
+      ' / ' + (x.tipo || 'Sin tipo') +
+      ': $' + Number(x.monto || 0).toLocaleString('es-CL')
+    )
+    .join('\n');
+
+  const confirmarComisiones = confirm(
+    '⚠️ Hay comisiones con monto alto:\n\n' +
+    detalleCom +
+    '\n\n¿Segura que estos montos son correctos?'
+  );
+
+  if (!confirmarComisiones) return;
+}
+
+// Validación final de armados sospechosos
+const armadosSospechosos = (Array.isArray(armados) ? armados : []).filter(x =>
+  Number(x.monto || 0) >= MONTO_SOSPECHOSO_ARMADO
+);
+
+if (armadosSospechosos.length > 0) {
+  const detalleArm = armadosSospechosos
+    .map(x =>
+      '- ' + (x.tipo || 'Sin tipo') +
+      ': $' + Number(x.monto || 0).toLocaleString('es-CL')
+    )
+    .join('\n');
+
+  const confirmarArmados = confirm(
+    '⚠️ Hay montos de armado/caja altos:\n\n' +
+    detalleArm +
+    '\n\nNormalmente el armado es de $500.\n¿Segura que estos montos son correctos?'
+  );
+
+  if (!confirmarArmados) return;
+}
+  setGuardando(true);
+  let terminado = false;
+
+  if (window._guardandoWatchdog) { clearTimeout(window._guardandoWatchdog); window._guardandoWatchdog = null; }
+  window._guardandoWatchdog = setTimeout(() => {
+    if (terminado) return; terminado = true;
+    showBloqueo('Se agotó el tiempo. Puedes reintentar.', 'error');
+  }, 120000);
+
+  google.script.run
+    .withSuccessHandler(function (resp) {
+  if (terminado) return; terminado = true;
+  if (window._guardandoWatchdog) { clearTimeout(window._guardandoWatchdog); } window._guardandoWatchdog = null;
+
+  if (resp && resp.error) { showBloqueo('No se pudo guardar: ' + resp.error, 'error'); return; }
+
+  // ── DUPLICADO DETECTADO ──
+  if (resp && resp.duplicado) {
+    hideBloqueo();
+    var lista = (resp.ventasExistentes || [])
+      .map(function(v){ return 'Venta #' + v.nv + ' ($' + Math.round(v.monto).toLocaleString('es-CL') + ')'; })
+      .join('\n');
+    var msg = '⚠️ Ya existe una venta de este cliente hoy:\n\n' + lista
+            + '\n\n¿Querés guardar de todas formas?\n(Si es un pago diferente, presioná OK)';
+    if (!confirm(msg)) return; // El usuario cancela → no guarda
+    // El usuario confirma → reenvía con forzar:true
+    _lastPayload.forzar = true;
+    setGuardando(true);
+    terminado = false;
+    if (window._guardandoWatchdog) clearTimeout(window._guardandoWatchdog);
+    window._guardandoWatchdog = setTimeout(function(){ if(terminado)return; terminado=true; showBloqueo('Se agotó el tiempo.','error'); }, 120000);
+    google.script.run
+      .withSuccessHandler(arguments.callee)   // mismo handler
+      .withFailureHandler(function(err){ if(terminado)return; terminado=true; showBloqueo('Error: '+((err&&err.message)?err.message:err),'error'); })
+      .guardarVenta(_lastPayload);
+    return;
+  }
+  // ─────────────────────────
+
+  hideBloqueo();
+  alert("Venta guardada correctamente ✅");
+  try { imprimirDetalle(resp); } catch(_){}
+  if (_fotoPendienteDataUrl) {
+    google.script.run
+      .withSuccessHandler(function(r){ _fotoPendienteDataUrl = null; })
+      .withFailureHandler(function(err){ alert('Venta guardada, pero la foto no se pegó. Reintenta.'); })
+      .subirFotoDrive(_fotoPendienteDataUrl, resp.numeroVenta);
+  }
+  clearDraft();
+  // Limpiar llave idempotente al guardar exitosamente
+  _saveIdempKey = null;
+  try { localStorage.removeItem('_saveIdempKey'); } catch(_) {}
+  limpiarFormulario();
+})
+    .withFailureHandler(function (err) {
+      if (terminado) return; terminado = true;
+      if (window._guardandoWatchdog) { clearTimeout(window._guardandoWatchdog); } window._guardandoWatchdog = null;
+      showBloqueo('Error al guardar: ' + ((err && err.message) ? err.message : String(err || 'Error desconocido')), 'error');
+    })
+    .guardarVenta(_lastPayload);
+}
+
+function setGuardando(on){
+  const qrInp = document.getElementById('qrInput');
+  if (on) {
+    showBloqueo('Venta guardándose, por favor espere...', 'saving');
+    if (qrInp) qrInp.disabled = true; // bloquear scanner también
+  } else {
+    hideBloqueo();
+    if (qrInp) qrInp.disabled = false;
+  }
+}
+      function retryGuardar(){
+        if (!_lastPayload) { hideBloqueo(); return; }
+        showBloqueo('Reintentando guardar...', 'saving');
+        let terminado = false;
+        if (window._guardandoWatchdog) { clearTimeout(window._guardandoWatchdog); window._guardandoWatchdog = null; }
+        window._guardandoWatchdog = setTimeout(() => { if (terminado) return; terminado = true; showBloqueo('De nuevo se demor\u00f3 demasiado.', 'error'); }, 120000);
+        google.script.run
+          .withSuccessHandler(function (resp) {
+            if (terminado) return; terminado = true;
+            if (window._guardandoWatchdog) clearTimeout(window._guardandoWatchdog); window._guardandoWatchdog = null;
+            if (resp && resp.error) { showBloqueo('No se pudo guardar: ' + resp.error, 'error'); return; }
+            hideBloqueo(); alert("Venta guardada \u2705");
+            try { imprimirDetalle(resp); } catch(_){}
+            clearDraft(); limpiarFormulario();
+          })
+          .withFailureHandler(function (err) {
+            if (terminado) return; terminado = true;
+            if (window._guardandoWatchdog) clearTimeout(window._guardandoWatchdog); window._guardandoWatchdog = null;
+            showBloqueo('Error: ' + ((err&&err.message)?err.message:String(err)), 'error');
+          })
+          .guardarVenta(_lastPayload);
+      }
+
+      function imprimirDetalle(datos) {
+        var montoJoyas = Number(datos.montoJoyas || 0);
+        var montoPerfumes = Number(datos.montoPerfumes || 0);
+        var valorPedidoTotal = Number(datos.valorPedido || 0);
+
+        let htmlContent = '<html><head><meta charset="utf-8">'
+          + '<meta name="viewport" content="width=device-width, initial-scale=0.55, minimum-scale=0.55, maximum-scale=1.0, viewport-fit=cover, user-scalable=no">'
+          + '<style>'
+          + ':root { --violeta:#d500f9; --lila:#f3e5f5; }'
+          + 'body{ font-family:Arial,sans-serif; font-size:11px; margin:0; padding:12px; background:#fff; }'
+          + 'h2 { text-align:center; margin:12px 0; }'
+          + '.detalle { margin:10px 0 14px; padding:10px; border:1px solid var(--violeta); border-radius:6px; }'
+          + 'table { width:100%; border-collapse:collapse; }'
+          + 'th, td { padding:5px; text-align:left; border-bottom:1px solid #eee; vertical-align:top; }'
+          + 'th { background-color:var(--violeta); color:white; position:sticky; top:0; }'
+          + '.footer { text-align:center; margin-top:12px; font-size:12px; }'
+          + '.total-row td { font-weight:bold; background-color:var(--lila); }'
+          + '.descuento-row td { font-weight:bold; background-color:#fff3e0; }'
+          + '.joyas-row td { font-weight:bold; background-color:#fff8e1; color:#e65100; }'
+          + '.logo-left { position:absolute; top:8px; left:8px; width:72px; }'
+          + '.logo-right { position:absolute; top:8px; right:8px; width:108px; }'
+          + 'img.producto { width:84px; height:54px; object-fit:contain; border:1px solid #ddd; border-radius:5px; }'
+          + '.btn { background:#00bcd4; color:#fff; border:none; padding:8px 12px; border-radius:6px; cursor:pointer; font-weight:bold; }'
+          + '</style></head><body>'
+          + '<img src="https://i.imgur.com/lkdfxgz.jpeg" class="logo-left">'
+          + '<img src="https://i.imgur.com/PtWV2ys.jpeg" class="logo-right">'
+          + '<h2>Detalle del Pedido</h2>'
+          + '<p style="text-align:center; font-size:14px; font-weight:bold;">Perfumes Arlet Valeria</p>'
+          + '<div class="detalle">'
+          + '<p><strong>N\u00famero de Venta:</strong> ' + datos.numeroVenta + '</p>'
+          + '<p><strong>N\u00famero de Cliente:</strong> ' + datos.numeroCliente + '</p>'
+          + '<p><strong>Valor del Pedido:</strong> ' + formatearNumero(valorPedidoTotal) + '</p>';
+
+        if (montoJoyas > 0) {
+          htmlContent += '<p><strong>\ud83d\udc8e Monto Joyas:</strong> ' + formatearNumero(montoJoyas) + '</p>';
+        }
+        if (montoPerfumes > 0) {
+          htmlContent += '<p><strong>\ud83c\udf3a Monto Perfumes:</strong> ' + formatearNumero(montoPerfumes) + '</p>';
+        }
+
+        htmlContent += '</div>'
+          + '<div style="text-align:center; margin:10px 0 8px;"><button class="btn" onclick="try{window.print();}catch(e){}">Imprimir</button></div>';
+
+        if (datos.qrLista && datos.qrLista.length > 0) {
+          htmlContent += '<table><thead><tr><th>Imagen</th><th>QR</th><th>Producto</th><th>Precio</th><th>Cant.</th></tr></thead><tbody>';
+          let totalVenta = 0;
+          datos.qrLista.forEach(function(item) {
+            let nombreCortado = item.nombreProducto.slice(0, -6);
+            let det = item.detalleExtra ? ' (' + item.detalleExtra + ')' : '';
+            let imgH = item.urlImagen ? '<img src="' + item.urlImagen + '" class="producto">' : '\u2014';
+            htmlContent += '<tr><td>' + imgH + '</td><td>' + item.codigoQR + '</td><td>' + nombreCortado + '<br><small><em>' + det + '</em></small></td><td>' + formatearNumero(item.precioVenta) + '</td><td>' + item.cantidad + '</td></tr>';
+            totalVenta += item.precioVenta * item.cantidad;
+          });
+
+          let descuento = 0;
+          if (totalVenta > montoPerfumes && montoPerfumes > 0) {
+            descuento = totalVenta - montoPerfumes;
+            htmlContent += '<tr class="descuento-row"><td colspan="3">Descuento</td><td>- ' + formatearNumero(descuento) + '</td><td></td></tr>';
+          }
+
+          htmlContent += '<tr class="total-row"><td colspan="3">Total Perfumes</td><td>' + formatearNumero(totalVenta - descuento) + '</td><td></td></tr>';
+          htmlContent += '</tbody></table>';
+        }
+
+        if (montoJoyas > 0) {
+          htmlContent += '<div style="margin-top:12px; padding:10px; background:#fff8e1; border:2px solid #ffa000; border-radius:8px; text-align:center;">'
+            + '<strong>\ud83d\udc8e Joyas: ' + formatearNumero(montoJoyas) + '</strong></div>';
+        }
+
+        htmlContent += '<div class="footer"><p style="font-size:16px; font-weight:bold; text-transform:uppercase;">\u2764\ufe0f GRACIAS POR SU COMPRA \u2764\ufe0f</p></div>'
+          + '<div style="height:50px"></div>'
+          + '<script>window.addEventListener("load",function(){setTimeout(function(){try{window.focus();}catch(e){}try{window.print();}catch(e){}},350);});<\/script>'
+          + '</body></html>';
+
+        const win = window.open('', '_blank');
+        if (win) { win.document.open(); win.document.write(htmlContent); win.document.close(); }
+        else alert('Habilita pop-ups para imprimir.');
+
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        doc.html(htmlContent, {
+          callback: function (doc) {
+            try { doc.save('detalle_venta.pdf'); } catch(_){}
+            try {
+              const dataUri = doc.output('datauristring');
+              if (typeof google !== 'undefined' && google.script && google.script.run)
+                google.script.run.withSuccessHandler(function(res){}).subirPDFVenta(dataUri, datos.numeroVenta);
+            } catch(e){}
+          },
+          margin: [10,10,10,10], x:10, y:10
+        });
+      }
+
+      function formatearNumero(numero) { return Math.floor(numero).toLocaleString('es-CL'); }
+
+      function limpiarFormulario() {
+  qrProductos = [];
+  comisiones = [];
+  armados = [];
+
+  document.getElementById("qrLista").innerHTML = "";
+  document.getElementById("numeroCliente").value = "";
+  document.getElementById("valorPedido").value = "";
+  document.getElementById("montoJoyas").value = "0";
+  document.getElementById("montoPerfumes").value = "";
+  document.getElementById("comSobrante").value = "";
+  document.getElementById("qrInput").value = "";
+
+  const fotoInput = document.getElementById("fotoInput"); if (fotoInput) fotoInput.value = "";
+
+  const mChk = document.getElementById("mManual");
+  const mInp = document.getElementById("comSobrante");
+  if (mChk && mInp) { mChk.checked = false; _M_manual = false; mInp.readOnly = true; }
+
+  document.getElementById("totalVenta").textContent = "Total Precio de Venta: $0";
+  document.getElementById("totalCantidad").textContent = "Total Cantidad de Productos: 0";
+
+  // render dinámicos vacíos
+  renderComisiones();
+  renderArmados();
+  actualizarTotalesComisionesArmados();
+
+  obtenerNumeroVenta();
+  setTimeout(() => document.getElementById("qrInput").focus(), 0);
+}
+
+
+      function setEstadoReimp(tipo, msg, loading) {
+        const cont = document.getElementById('estadoReimp'); if (!cont) return;
+        const clase = tipo==='ok'?'estado-ok':tipo==='err'?'estado-err':'estado-info';
+        cont.innerHTML = (loading?'<span class="spinner"></span>':'') + '<span class="'+clase+'">'+msg+'</span>';
+      }
+      function clearEstadoReimp() { const c = document.getElementById('estadoReimp'); if (c) c.innerHTML=''; }
+      function showOverlayReimp(msg){ document.getElementById('overlayReimpMsg').textContent = msg||'Procesando...'; document.getElementById('overlayReimp').style.display='flex'; }
+      function hideOverlayReimp(){ document.getElementById('overlayReimp').style.display='none'; }
+
+      function reimprimirBoleta() {
+        const btn = document.querySelector('button[onclick="reimprimirBoleta()"]');
+        const inputNv = document.getElementById('reimpNumeroVenta');
+        const nv = Number(inputNv.value||0);
+        if (!nv) { alert('Ingresa un n\u00famero de venta v\u00e1lido.'); return; }
+        setEstadoReimp('info', 'Buscando boleta en Drive...', true);
+        if (btn) btn.disabled = true; if (inputNv) inputNv.disabled = true;
+
+        google.script.run
+          .withSuccessHandler(function (res) {
+            if (res && res.ok && res.url) {
+              const w = window.open(res.url, '_blank');
+              if (!w) { setEstadoReimp('info', 'Popup bloqueado.'); const cont=document.getElementById('estadoReimp'); cont.innerHTML+=' <a href="'+res.url+'" target="_blank">Abrir PDF</a>'; }
+              else { setEstadoReimp('ok', 'Boleta abierta \u2705'); setTimeout(clearEstadoReimp, 2500); }
+              if (btn) btn.disabled=false; if (inputNv) inputNv.disabled=false; return;
+            }
+            setEstadoReimp('info', 'No hay PDF. Reconstruyendo...', true);
+            showOverlayReimp('Reconstruyendo el detalle...');
+            google.script.run
+              .withSuccessHandler(function (r2) {
+                if (btn) btn.disabled=false; if (inputNv) inputNv.disabled=false; hideOverlayReimp();
+                if (r2&&r2.ok&&r2.datos) { imprimirDetalle(r2.datos); setEstadoReimp('ok','Detalle reconstruido \u2705'); setTimeout(clearEstadoReimp,3000); }
+                else setEstadoReimp('err','No se pudo reconstruir. '+(r2&&r2.error?r2.error:''));
+              })
+              .withFailureHandler(function (err) { if (btn) btn.disabled=false; if (inputNv) inputNv.disabled=false; hideOverlayReimp(); setEstadoReimp('err','Error: '+((err&&err.message)?err.message:err)); })
+              .reconstruirDetalleVenta(nv);
+          })
+          .withFailureHandler(function (err) { if (btn) btn.disabled=false; if (inputNv) inputNv.disabled=false; setEstadoReimp('err','Error: '+((err&&err.message)?err.message:err)); })
+          .getLinkBoleta(nv);
+      }
+
+      function abrirBuscadorVentas(){
+        document.getElementById('modalVentas').style.display='flex';
+        document.getElementById('bvEstado').textContent='Ingresa cliente o fechas y busca...';
+        document.getElementById('bvTbody').innerHTML='';
+        setTimeout(()=>document.getElementById('bvCliente').focus(),50);
+        ejecutarBusquedaVentas();
+      }
+      function cerrarBuscadorVentas(){ document.getElementById('modalVentas').style.display='none'; }
+
+      function ejecutarBusquedaVentas(){
+        const cliente=document.getElementById('bvCliente').value||'', desde=document.getElementById('bvDesde').value||'';
+        const hasta=document.getElementById('bvHasta').value||'', nv=document.getElementById('bvNV').value||'';
+        document.getElementById('bvEstado').innerHTML='<span class="spinner"></span> Buscando...';
+        document.getElementById('bvTbody').innerHTML='';
+        google.script.run
+          .withSuccessHandler((res)=>{
+            if (!res||!res.ok){ document.getElementById('bvEstado').textContent='Error: '+(res&&res.error?res.error:'sin respuesta'); return; }
+            const items=res.items||[];
+            if (!items.length){ document.getElementById('bvEstado').textContent='No encontr\u00e9 ventas.'; return; }
+            document.getElementById('bvEstado').textContent='Encontr\u00e9 '+items.length+' venta(s).';
+            renderVentas(items);
+          })
+          .withFailureHandler((err)=>{ document.getElementById('bvEstado').textContent='Error: '+((err&&err.message)?err.message:err); })
+          .buscarVentas({ numeroCliente:cliente, desde:desde, hasta:hasta, numeroVenta:nv, limit:80 });
+      }
+
+      function renderVentas(items){
+        const tb=document.getElementById('bvTbody'); tb.innerHTML='';
+        items.forEach(it=>{
+          const tr=document.createElement('tr');
+          const joyasBadge = it.tieneJoyas ? ' <span style="background:#ffa000;color:#fff;padding:2px 6px;border-radius:4px;font-size:11px;">\ud83d\udc8e '+Number(it.montoJoyas||0).toLocaleString('es-CL')+'</span>' : '';
+          tr.innerHTML='<td style="border:1px solid #d500f9;padding:8px;font-weight:700;">'+it.numeroVenta+'</td>'
+            +'<td style="border:1px solid #d500f9;padding:8px;">'+it.fechaIso+'</td>'
+            +'<td style="border:1px solid #d500f9;padding:8px;">'+it.numeroCliente+'</td>'
+            +'<td style="border:1px solid #d500f9;padding:8px;">$'+Number(it.totalPedido||0).toLocaleString('es-CL')+joyasBadge+'</td>'
+            +'<td style="border:1px solid #d500f9;padding:8px;text-align:center;">'+it.totalCant+'</td>'
+            +'<td style="border:1px solid #d500f9;padding:8px;white-space:nowrap;">'
+            +'<button type="button" style="background:#00bcd4;color:#fff;border:none;padding:6px 10px;border-radius:6px;cursor:pointer;" onclick="abrirBoletaDesdeVenta('+it.numeroVenta+')">Abrir / Reimprimir</button> '
+            +'<button type="button" style="background:#eee;border:none;padding:6px 10px;border-radius:6px;cursor:pointer;" onclick="copiarNV('+it.numeroVenta+')">Copiar N\u00b0</button>'
+            +'</td>';
+          tb.appendChild(tr);
+        });
+      }
+
+      function abrirBoletaDesdeVenta(nv){ cerrarBuscadorVentas(); document.getElementById('reimpNumeroVenta').value=nv; reimprimirBoleta(); }
+      function copiarNV(nv){ try{ navigator.clipboard.writeText(String(nv)); }catch(_){} }
+    </script>
+
+    <script>
+      let _debounceTimer = null;
+      let _busquedaToken = 0;
+
+      function abrirBuscador() {
+        const modal=document.getElementById('modalBuscador');
+        _busquedaToken++; clearTimeout(_debounceTimer);
+        document.getElementById('inputFiltroBuscador').value='';
+        document.getElementById('tbodyBuscador').innerHTML='';
+        document.getElementById('estadoBuscador').textContent='Escribe para buscar...';
+        modal.style.display='flex';
+        setTimeout(()=>document.getElementById('inputFiltroBuscador').focus(),50);
+      }
+
+      function cerrarBuscador(){ _busquedaToken++; document.getElementById('modalBuscador').style.display='none'; }
+
+      function ejecutarBusqueda(q) {
+        const miToken=++_busquedaToken;
+        document.getElementById('estadoBuscador').textContent='Buscando...';
+        document.getElementById('tbodyBuscador').innerHTML='';
+        google.script.run
+          .withSuccessHandler(function(res){
+            if (miToken!==_busquedaToken) return;
+            if (!res||!res.ok){ document.getElementById('estadoBuscador').textContent='Error'; document.getElementById('tbodyBuscador').innerHTML=''; return; }
+            renderResultadosBuscador(res.items||[]);
+          })
+          .withFailureHandler(function(err){ if (miToken!==_busquedaToken) return; document.getElementById('estadoBuscador').textContent='Error: '+((err&&err.message)?err.message:err); })
+          .buscarProductos(q, 100);
+      }
+
+      function renderResultadosBuscador(items) {
+        const tbody=document.getElementById('tbodyBuscador'); tbody.innerHTML='';
+        if (!items.length){ document.getElementById('estadoBuscador').textContent='No encontr\u00e9 coincidencias.'; return; }
+        document.getElementById('estadoBuscador').textContent='Mostrando '+items.length+' resultado(s).';
+        items.forEach((it)=>{
+          const img=it.urlImagen?'<img src="'+it.urlImagen+'" style="width:80px;height:50px;object-fit:contain;border:1px solid #ddd;border-radius:4px;">':'\u2014';
+          const precio=Number(it.precioVenta||0);
+          const row=document.createElement('tr');
+          row.innerHTML='<td style="border:1px solid #d500f9;padding:8px;">'+img+'</td>'
+            +'<td style="border:1px solid #d500f9;padding:8px;">'+it.codigoQR+'</td>'
+            +'<td style="border:1px solid #d500f9;padding:8px;">'+it.nombreProducto+'</td>'
+            +'<td style="border:1px solid #d500f9;padding:8px;">'+(it.detalleExtra||'')+'</td>'
+            +'<td style="border:1px solid #d500f9;padding:8px;text-align:center;font-weight:700;">'+(it.stock!=null?it.stock:'')+'</td>'
+            +'<td style="border:1px solid #d500f9;padding:8px;">'+precio.toLocaleString('es-CL')+'</td>'
+            +'<td style="border:1px solid #d500f9;padding:8px;text-align:center;">'
+            +'<button type="button" onclick=\'agregarProductoManual('+JSON.stringify(it).replace(/'/g,"&#39;")+')\'  style="background:#00bcd4;color:#fff;border:none;padding:6px 10px;border-radius:6px;cursor:pointer;">Agregar</button></td>';
+          row.style.cursor='pointer';
+          row.addEventListener('click',(ev)=>{ if(ev.target.tagName.toLowerCase()==='button') return; agregarProductoManual(it); });
+          tbody.appendChild(row);
+        });
+      }
+
+      function agregarProductoManual(item) {
+        let p=qrProductos.find(x=>x.codigoQR===item.codigoQR);
+        if (p) p.cantidad++; else qrProductos.push({ codigoQR:item.codigoQR, nombreProducto:item.nombreProducto, precioVenta:Number(item.precioVenta||0), detalleExtra:item.detalleExtra||'', urlImagen:item.urlImagen||'', precioCompra:Number(item.precioCompra||0), cantidad:1 });
+        actualizarTabla(); calcularTotalVenta(); actualizarCantidad(); recalcularSobrante();
+        cerrarBuscador(); setTimeout(()=>document.getElementById('qrInput').focus(),0);
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        const filtro=document.getElementById('inputFiltroBuscador');
+        if (!filtro) return;
+        filtro.addEventListener('input', function(){
+          clearTimeout(_debounceTimer);
+          const q=this.value.trim();
+          if (!q){ document.getElementById('tbodyBuscador').innerHTML=''; document.getElementById('estadoBuscador').textContent='Escribe para buscar...'; return; }
+          if (q.length<2){ document.getElementById('tbodyBuscador').innerHTML=''; document.getElementById('estadoBuscador').textContent='Escribe al menos 2 letras...'; return; }
+          _debounceTimer=setTimeout(()=>ejecutarBusqueda(q),300);
+        });
+        document.addEventListener('keydown',(e)=>{ if(e.key==='Escape') cerrarBuscador(); });
+      });
+    </script>
+
+    <!-- Modal Camara -->
+    <div id="modalCam" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.65); z-index:5000; align-items:center; justify-content:center;">
+      <div style="width:min(720px, 95vw); background:#fff; border-radius:12px; padding:14px; text-align:center;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:8px;">
+          <h3 style="margin:0; color:#d500f9; font-size:18px;">Tomar foto del pedido</h3>
+          <button type="button" onclick="cerrarCamara()" style="border:none; background:#eee; padding:6px 10px; border-radius:8px; cursor:pointer;">Cerrar &#10005;</button>
+        </div>
+        <video id="camVideo" autoplay playsinline style="width:100%; max-height:60vh; background:#000; border-radius:10px;"></video>
+        <canvas id="camCanvas" style="display:none;"></canvas>
+        <div style="display:flex; gap:10px; justify-content:center; margin-top:12px; flex-wrap:wrap;">
+          <button type="button" onclick="capturarFoto()" style="background:#00bcd4; color:#fff; border:none; padding:10px 14px; border-radius:10px; cursor:pointer; font-weight:700;">&#128248; Capturar</button>
+          <button type="button" onclick="cambiarCamara()" style="background:#eee; border:none; padding:10px 14px; border-radius:10px; cursor:pointer; font-weight:700;">&#128260; Cambiar c&aacute;mara</button>
+          <button type="button" onclick="abrirSelectorArchivo()" style="background:#eee; border:none; padding:10px 14px; border-radius:10px; cursor:pointer; font-weight:700;">&#128193; Elegir archivo</button>
+        </div>
+        <div id="camEstado" style="margin-top:10px; color:#666; font-size:13px;"></div>
+      </div>
+    </div>
+
+    <!-- Modal Buscar Ventas -->
+    <div id="modalVentas" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:4000; align-items:center; justify-content:center;">
+      <div style="width:min(900px, 95vw); max-height:85vh; background:#fff; border-radius:10px; padding:16px; overflow:auto;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+          <h3 style="margin:0; color:#d500f9;">Buscar ventas</h3>
+          <button type="button" onclick="cerrarBuscadorVentas()" style="border:none; background:#eee; padding:6px 10px; border-radius:6px; cursor:pointer;">Cerrar &#10005;</button>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end;">
+          <div style="flex:1; min-width:220px;">
+            <label style="font-size:14px;">N&uacute;mero cliente (opcional)</label>
+            <input id="bvCliente" type="text" placeholder="Ej: +56 9 8789 2833" style="width:100%; padding:10px; border:1px solid #d500f9; border-radius:6px;">
+          </div>
+          <div style="width:160px;"><label style="font-size:14px;">Desde</label><input id="bvDesde" type="date" style="width:100%; padding:10px; border:1px solid #d500f9; border-radius:6px;"></div>
+          <div style="width:160px;"><label style="font-size:14px;">Hasta</label><input id="bvHasta" type="date" style="width:100%; padding:10px; border:1px solid #d500f9; border-radius:6px;"></div>
+          <div style="width:180px;"><label style="font-size:14px;">N&deg; venta (opcional)</label><input id="bvNV" type="number" placeholder="Ej: 123" style="width:100%; padding:10px; border:1px solid #d500f9; border-radius:6px;"></div>
+          <button type="button" onclick="ejecutarBusquedaVentas()" style="background:#00bcd4; color:#fff; border:none; padding:10px 14px; border-radius:8px; cursor:pointer; font-weight:700;">Buscar</button>
+        </div>
+        <div id="bvEstado" style="margin-top:10px; font-size:13px; color:#666;">Ingresa cliente o fechas y busca...</div>
+        <table style="width:100%; border-collapse:collapse; margin-top:12px;">
+          <thead><tr>
+            <th style="border:1px solid #d500f9; padding:8px; background:#d500f9; color:#fff;">N&deg; Venta</th>
+            <th style="border:1px solid #d500f9; padding:8px; background:#d500f9; color:#fff;">Fecha</th>
+            <th style="border:1px solid #d500f9; padding:8px; background:#d500f9; color:#fff;">Cliente</th>
+            <th style="border:1px solid #d500f9; padding:8px; background:#d500f9; color:#fff;">Total pedido</th>
+            <th style="border:1px solid #d500f9; padding:8px; background:#d500f9; color:#fff;">Cant.</th>
+            <th style="border:1px solid #d500f9; padding:8px; background:#d500f9; color:#fff;">Acciones</th>
+          </tr></thead>
+          <tbody id="bvTbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Modal Buscador Productos -->
+    <div id="modalBuscador" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:2000; align-items:center; justify-content:center;">
+      <div style="width:min(900px, 95vw); max-height:85vh; background:#fff; border-radius:8px; padding:16px; overflow:auto;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+          <h3 style="margin:0; color:#d500f9;">Buscar perfume</h3>
+          <button type="button" onclick="cerrarBuscador()" style="border:none; background:#eee; padding:6px 10px; border-radius:6px; cursor:pointer;">Cerrar &#10005;</button>
+        </div>
+        <input id="inputFiltroBuscador" type="text" placeholder="Escribe nombre, QR, notas (K/L)..." style="width:100%; padding:10px; border:1px solid #d500f9; border-radius:6px;">
+        <div style="margin-top:12px; font-size:13px; color:#666;">Tip: escribe 2-3 letras y te filtro al tiro</div>
+        <table style="width:100%; border-collapse:collapse; margin-top:12px;">
+          <thead><tr>
+            <th style="border:1px solid #d500f9; padding:8px; background:#d500f9; color:#fff;">Imagen</th>
+            <th style="border:1px solid #d500f9; padding:8px; background:#d500f9; color:#fff;">QR</th>
+            <th style="border:1px solid #d500f9; padding:8px; background:#d500f9; color:#fff;">Producto</th>
+            <th style="border:1px solid #d500f9; padding:8px; background:#d500f9; color:#fff;">Detalle</th>
+            <th style="border:1px solid #d500f9; padding:8px; background:#d500f9; color:#fff;">Stock</th>
+            <th style="border:1px solid #d500f9; padding:8px; background:#d500f9; color:#fff;">Precio</th>
+            <th style="border:1px solid #d500f9; padding:8px; background:#d500f9; color:#fff;">Agregar</th>
+          </tr></thead>
+          <tbody id="tbodyBuscador"></tbody>
+        </table>
+        <div id="estadoBuscador" style="margin-top:8px; font-size:13px; color:#666;">Escribe para buscar...</div>
+      </div>
+    </div>
+  </div> <!-- /panel -->
+</div>   <!-- /wrap -->
+
+  </body>
+</html>
